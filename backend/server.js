@@ -41,6 +41,7 @@ app.use(
         if (
           allowedHosts.has(parsed.hostname) ||
           parsed.hostname.endsWith(".run.app") ||
+          parsed.hostname.endsWith(".vercel.app") ||
           parsed.hostname.endsWith(".google.com")
         ) {
           return callback(null, true);
@@ -67,19 +68,19 @@ app.use("/auth", authRoutes);
 app.use("/user", userRoutes);
 app.use("/api", financeRoutes);
 
-connectDB();
-
 const frontendDist = path.resolve(__dirname, "../frontend/dist");
-app.use(
-  express.static(frontendDist, {
-    maxAge: "1h",
-    setHeaders: (res, filePath) => {
-      if (filePath.endsWith("index.html")) {
-        res.setHeader("Cache-Control", "no-cache");
-      }
-    },
-  })
-);
+if (!process.env.VERCEL) {
+  app.use(
+    express.static(frontendDist, {
+      maxAge: "1h",
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith("index.html")) {
+          res.setHeader("Cache-Control", "no-cache");
+        }
+      },
+    })
+  );
+}
 
 // Centralized error handling middleware (no stack traces or secrets leaked)
 app.use((err, req, res, _next) => {
@@ -102,14 +103,28 @@ app.use((err, req, res, _next) => {
   });
 });
 
-// Return JSON 404 for unmatched API/Auth/User endpoints
+// Return JSON 404 for unmatched API/Auth/User endpoints or serverless fallback
 app.use((req, res) => {
-  if (req.path.startsWith("/api/") || req.path.startsWith("/auth/") || req.path.startsWith("/user/")) {
+  if (
+    process.env.VERCEL ||
+    req.path === "/api" ||
+    req.path.startsWith("/api/") ||
+    req.path === "/auth" ||
+    req.path.startsWith("/auth/") ||
+    req.path === "/user" ||
+    req.path.startsWith("/user/")
+  ) {
     return res.status(404).json({ success: false, message: "Endpoint not found" });
   }
-  res.sendFile(path.join(frontendDist, "index.html"));
+  return res.sendFile(path.join(frontendDist, "index.html"));
 });
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`Server running on http://0.0.0.0:${port}`);
-});
+if (!process.env.VERCEL) {
+  connectDB();
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server running on http://0.0.0.0:${port}`);
+  });
+}
+
+export { connectDB };
+export default app;
