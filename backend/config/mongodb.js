@@ -9,7 +9,7 @@ export const isDbConnected = () => mongoose.connection.readyState === 1;
 
 const connectDB = async () => {
   if (isDbConnected()) return;
-  if (connectPromise) return connectPromise;
+  if (mongoose.connection.readyState === 2 && connectPromise) return connectPromise;
 
   const uri = process.env.DB_CONNECTION || process.env.MONGODB_URI;
   if (!uri) {
@@ -19,8 +19,10 @@ const connectDB = async () => {
 
   connectPromise = mongoose
     .connect(uri, {
-      serverSelectionTimeoutMS: 4000,
-      connectTimeoutMS: 4000,
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000,
+      socketTimeoutMS: 25000,
+      maxPoolSize: 5,
     })
     .then(() => {
       console.log("[DB] MongoDB connected");

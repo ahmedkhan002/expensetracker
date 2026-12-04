@@ -13,20 +13,40 @@
   },
   "rewrites": [
     {
-      "source": "/auth/(.*)",
+      "source": "/auth/:path*",
       "destination": { "service": "backend" }
     },
     {
-      "source": "/user/(.*)",
+      "source": "/user/:path*",
       "destination": { "service": "backend" }
     },
     {
-      "source": "/api/(.*)",
+      "source": "/api/:path*",
       "destination": { "service": "backend" }
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/favicon.svg",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/robots.txt",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": { "service": "frontend" }
+    },
+    {
+      "source": "/vite.svg",
+      "destination": { "service": "frontend" }
     },
     {
       "source": "/(.*)",
-      "destination": { "service": "frontend" }
+      "destination": { "service": "frontend", "path": "/index.html" }
     }
   ]
 }

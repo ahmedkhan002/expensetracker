@@ -4,13 +4,14 @@ import { userStore } from "../config/store.js";
 
 export const buildCookieOptions = (req, maxAgeMs) => {
   const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
+  const isCrossSite = req.headers["sec-fetch-site"] === "cross-site";
   const opts = {
     httpOnly: true,
     secure: isHttps,
-    sameSite: isHttps ? "none" : "lax",
+    sameSite: isCrossSite && isHttps ? "none" : "lax",
     path: "/",
   };
-  if (isHttps) opts.partitioned = true;
+  if (isCrossSite && isHttps) opts.partitioned = true;
   if (typeof maxAgeMs === "number") opts.maxAge = maxAgeMs;
   return opts;
 };

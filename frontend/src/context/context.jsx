@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import toast from "react-hot-toast";
 import api from "../utils/api";
 import { useTheme } from "./ThemeContext";
 
@@ -59,6 +60,20 @@ export const ContextProvider = ({ children }) => {
   useEffect(() => {
     getUser();
   }, [getUser]);
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser((prev) => {
+        if (prev) {
+          toast.error("Your session expired. Please sign in again.", { id: "session-expired" });
+        }
+        return null;
+      });
+      setNotifications([]);
+    };
+    window.addEventListener("ledgerly:session-expired", handleSessionExpired);
+    return () => window.removeEventListener("ledgerly:session-expired", handleSessionExpired);
+  }, []);
 
   return (
     <AppContext.Provider
