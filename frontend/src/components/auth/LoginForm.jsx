@@ -1,111 +1,176 @@
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router";
-import axios from "axios";
 import toast from "react-hot-toast";
+import api, { getApiErrorMessage } from "../../utils/api";
 import { useAppContext } from "../../context/context";
 
-const LoginForm = ({ onChange }) => {
-    const { getUser } = useAppContext();
-    const [loading, setloading] = useState(false)
-    const { register, handleSubmit } = useForm();
-    const [showPassword, setShowPassword] = useState(false);
-    const navigate = useNavigate();
+const LoginForm = ({ onSwitchSignup, onSwitchForgot }) => {
+  const { getUser } = useAppContext();
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState("");
+  const navigate = useNavigate();
 
-    const onSubmit = async (data) => {
-        try {
-            setloading(true)
-            const res = await axios.post(import.meta.env.VITE_BACKEND_URL + '/auth/login', { ...data }, { withCredentials: true });
-            if (res.data.success === true) {
-                toast.success('Login Successfull!')
-                await getUser()
-                setloading(false)
-                navigate('/home');
-            } else {
-                toast.error(res?.data?.message)
-                setloading(false)
-            }
-        } catch (err) {
-            const errorMessage =
-                err.response?.data?.message || "Something went wrong!";
-            toast.error(errorMessage);
-            setloading(false);
-        }
-    };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    defaultValues: { email: "", password: "", rememberMe: true },
+  });
 
-    return (
-        <section className="flex justify-center items-center max-lg:mx-auto min-h-screen lg:w-[80%] max-lg:w-[60&] max-sm:w-full font-sans">
-            <div className="w-full ">
-                <div className="mb-6 max-lg:text-center">
-                    <h1 className="text-2xl font-semibold text-gray-900 mb-1">
-                        Welcome Back
-                    </h1>
-                    <p className="text-gray-600 text-sm">
-                        Please enter your details to log in
-                    </p>
-                </div>
+  const onSubmit = async (data) => {
+    if (loading) return;
+    setFormError("");
+    setLoading(true);
+    try {
+      const res = await api.post("/auth/login", {
+        email: data.email.trim(),
+        password: data.password,
+        rememberMe: Boolean(data.rememberMe),
+      });
+      if (res.data?.success) {
+        toast.success("Signed in successfully");
+        await getUser();
+        navigate("/dashboard", { replace: true });
+      } else {
+        const msg = res.data?.message || "Invalid email or password.";
+        setFormError(msg);
+        toast.error(msg);
+      }
+    } catch (err) {
+      const msg = getApiErrorMessage(err, "Unable to sign in. Please try again.");
+      setFormError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-800 mb-2">
-                            Email Address
-                        </label>
-                        <input
-                            type="email"
-                            placeholder="john@example.com"
-                            {...register("email")}
-                            className="w-full px-4 py-3 rounded-md border bg-slate-100 border-gray-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#6757ac] placeholder-gray-400"
-                            required
-                        />
-                    </div>
+  return (
+    <div className="w-full max-w-md mx-auto">
+      <div className="mb-7">
+        <h1 className="font-display text-2xl font-bold text-slate-950 dark:text-white mb-1.5">
+          Welcome back
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Enter your credentials to access your expense workspace.
+        </p>
+      </div>
 
-                    <div>
-                        <label className="block text-sm font-medium text-gray-800 mb-2">
-                            Password
-                        </label>
-                        <div className="relative">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                placeholder="Min 8 Characters"
-                                {...register("password")}
-                                className="w-full px-4 py-3 rounded-md border bg-slate-100 border-gray-200 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#6757ac] placeholder-gray-400"
-                                required
-                            />
-                            <button
-                                type="button"
-                                className="absolute right-3 top-3 text-gray-500 hover:text-gray-700"
-                                onClick={() => setShowPassword(!showPassword)}
-                            >
-                                {showPassword ? (
-                                    <EyeOff size={20} />
-                                ) : (
-                                    <Eye size={20} />
-                                )}
-                            </button>
-                        </div>
-                    </div>
+      {formError && (
+        <div
+          role="alert"
+          className="mb-5 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-sm text-rose-700 dark:text-rose-300"
+        >
+          {formError}
+        </div>
+      )}
 
-                    <button
-                        disabled={loading}
-                        type="submit"
-                        className={`w-full bg-[#6757ac] hover:bg-[#6757ac7c] hover:text-[#5d49b6] text-white font-semibold py-3 rounded-md transition duration-200 ${loading ? "cursor-not-allowed hover:bg-gray-300 bg-gray-300" : "cursor-pointer"}`}
-                    >
-                        {loading ? 'Loading...' : 'Login'}
-                    </button>
-                </form>
-                <p className="text-sm max-lg:text-center mt-2 text-gray-700">
-                    Don’t have an account?{" "}
-                    <button
-                        onClick={() => onChange('signup')}
-                        className="text-[#6757ac] cursor-pointer font-medium hover:underline">
-                        Sign Up
-                    </button>
-                </p>
-            </div>
-        </section>
-    );
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <div>
+          <label htmlFor="login-email" className="block text-sm font-medium text-slate-800 dark:text-slate-200 mb-1.5">
+            Email address
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autoFocus
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "login-email-error" : undefined}
+            {...register("email", {
+              required: "Email address is required",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address",
+              },
+            })}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#191d2d] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-600"
+          />
+          {errors.email && (
+            <p id="login-email-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {errors.email.message}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="login-password" className="block text-sm font-medium text-slate-800 dark:text-slate-200">
+              Password
+            </label>
+            <button
+              type="button"
+              onClick={onSwitchForgot}
+              className="text-xs font-medium text-violet-700 dark:text-violet-400 hover:underline cursor-pointer"
+            >
+              Forgot password?
+            </button>
+          </div>
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "login-password-error" : undefined}
+              {...register("password", {
+                required: "Password is required",
+              })}
+              className="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#191d2d] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-600"
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 p-1 cursor-pointer"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+          {errors.password && (
+            <p id="login-password-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              {errors.password.message}
+            </p>
+          )}
+        </div>
+
+        <label className="flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            {...register("rememberMe")}
+            className="w-4 h-4 rounded border-slate-300 text-violet-700 focus:ring-violet-600"
+          />
+          <span>Remember me for 30 days</span>
+        </label>
+
+        <button
+          disabled={loading}
+          type="submit"
+          className="w-full flex items-center justify-center gap-2 bg-violet-700 hover:bg-violet-800 dark:bg-violet-600 dark:hover:bg-violet-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-4 rounded-xl transition-colors cursor-pointer"
+        >
+          {loading && <Loader2 size={16} className="animate-spin" />}
+          {loading ? "Signing in..." : "Sign In"}
+        </button>
+      </form>
+
+      <p className="text-sm text-center mt-6 text-slate-600 dark:text-slate-400">
+        Don&apos;t have an account?{" "}
+        <button
+          type="button"
+          onClick={onSwitchSignup}
+          className="text-violet-700 dark:text-violet-400 font-semibold hover:underline cursor-pointer"
+        >
+          Create account
+        </button>
+      </p>
+    </div>
+  );
 };
 
 export default LoginForm;

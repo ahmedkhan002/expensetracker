@@ -2,11 +2,58 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Expense Tracker</title>
+    <title>Ledgerly – Personal Expense &amp; Budget Tracker</title>
+    <meta
+      name="description"
+      content="Track income and expenses, set monthly category budgets, manage recurring bills, and reach savings goals with Ledgerly."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ledgerly" />
+    <meta property="og:title" content="Ledgerly – Personal Expense &amp; Budget Tracker" />
+    <meta
+      property="og:description"
+      content="Track income and expenses, set monthly category budgets, manage recurring bills, and reach savings goals with Ledgerly."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ledgerly – Personal Expense &amp; Budget Tracker" />
+    <meta
+      name="twitter:description"
+      content="Track income and expenses, set monthly category budgets, manage recurring bills, and reach savings goals with Ledgerly."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Ledgerly",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "description": "Track income and expenses, set monthly category budgets, manage recurring bills, and reach savings goals with Ledgerly.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("ledgerly-theme") || "system";
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var isDark = saved === "dark" || (saved === "system" && prefersDark);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
+  <body class="bg-[#FAFAFC] text-slate-900 dark:bg-[#0B0D14] dark:text-slate-100 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

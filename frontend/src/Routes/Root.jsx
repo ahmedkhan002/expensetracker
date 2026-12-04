@@ -10,7 +10,7 @@ const Root = () => {
     const checkAuth = async () => {
       try {
         const res = await axios.get(
-          `${import.meta.env.VITE_BACKEND_URL}/auth/is-auth`,
+          `${import.meta.env.VITE_BACKEND_URL || ""}/auth/is-auth`,
           {
             withCredentials: true,
           }
@@ -21,7 +21,7 @@ const Root = () => {
         } else {
           setStatus({ loading: false, authenticated: false });
         }
-      } catch (err) {
+      } catch {
         setStatus({ loading: false, authenticated: false });
       }
     };

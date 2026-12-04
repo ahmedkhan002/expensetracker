@@ -58,7 +58,7 @@ const Expenses = () => {
 
         try {
             const res = await axios.post(
-                `${import.meta.env.VITE_BACKEND_URL}/user/add-expense`,
+                `${import.meta.env.VITE_BACKEND_URL || ""}/user/add-expense`,
                 formData,
                 { withCredentials: true }
             );

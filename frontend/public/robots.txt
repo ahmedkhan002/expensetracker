@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /auth
+Disallow: /home
+Disallow: /dashboard
+Disallow: /transactions
+Disallow: /budgets
+Disallow: /recurring
+Disallow: /settings
+
+Sitemap: /sitemap.xml

@@ -52,7 +52,7 @@ const Income = () => {
 
         try {
             const res = await axios.post(
-                `${import.meta.env.VITE_BACKEND_URL}/user/add-income`,
+                `${import.meta.env.VITE_BACKEND_URL || ""}/user/add-income`,
                 formData,
                 { withCredentials: true }
             );

@@ -1,21 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap');
+@custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-
-@theme {
-    --font-display: "Poppins", "sans-serif";
-    --breakpoint-3xl: 1920px;
-    --color-primary: #875cf5;
+  --bg-canvas: #fafafc;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f4f3f8;
+  --border-hairline: #e4e2ee;
+  --text-primary: #11101d;
+  --text-secondary: #525066;
+  --accent-primary: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-soft: #f3effe;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* @layer base {
-    html{
-        font-family: var(--font-display);
-    }
-} */
+.dark {
+  --bg-canvas: #0b0d14;
+  --bg-surface: #121521;
+  --bg-surface-muted: #191d2d;
+  --border-hairline: #252a3d;
+  --text-primary: #f4f4f8;
+  --text-secondary: #a1a4b8;
+  --accent-primary: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-soft: rgba(139, 92, 246, 0.16);
+}
 
-body{
-    background-color: #fcfbfc;
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     overflow-x: hidden;
+    line-height: 1.55;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-in {
+  animation: fadeSlideUp 220ms var(--ease-ui) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

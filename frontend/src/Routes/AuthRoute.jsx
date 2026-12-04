@@ -1,40 +1,19 @@
-import { useState, useEffect } from 'react';
-import { Navigate } from 'react-router';
-import axios from 'axios';
+import React from "react";
+import { Navigate } from "react-router";
+import { useAppContext } from "../context/context";
 
 const AuthRoute = ({ children }) => {
-  const [status, setStatus] = useState({ loading: true, authenticated: false });
+  const { user, isLoading } = useAppContext();
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const res = await axios.get(
-          `${import.meta.env.VITE_BACKEND_URL}/auth/is-auth`,
-          { withCredentials: true }
-        );
-
-        if (res.data?.success) {
-          setStatus({ loading: false, authenticated: true });
-        } else {
-          setStatus({ loading: false, authenticated: false });
-        }
-      } catch (err) {
-        setStatus({ loading: false, authenticated: false });
-      }
-    };
-
-    checkAuth();
-  }, []);
-
-  if (status.loading) {
+  if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-purple-600 text-lg">
-        Loading...
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFC] dark:bg-[#0B0D14]">
+        <div className="w-8 h-8 rounded-full border-2 border-violet-600 border-t-transparent animate-spin" />
       </div>
     );
   }
 
-  return status.authenticated ? <Navigate to="/home" replace /> : children;
+  return user ? <Navigate to="/dashboard" replace /> : children;
 };
 
 export default AuthRoute;

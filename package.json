@@ -1,0 +1,25 @@
+{
+  "name": "expensetracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run build:frontend && node backend/server.js",
+    "build:frontend": "npm run build --workspace=frontend",
+    "build": "npm run build --workspace=frontend",
+    "lint": "npm run lint --workspace=frontend",
+    "start": "node backend/server.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "zod": "^4.6.7"
+  }
+}

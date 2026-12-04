@@ -17,7 +17,7 @@ import { useAppContext } from '../context/context'
 import { useState, useEffect } from 'react'
 
 const Dashboard = () => {
-  const { internalActiveSection, setInternalActiveSection, user, getUser } = useAppContext();
+  const { internalActiveSection, setInternalActiveSection, user } = useAppContext();
   const [expenses, setExpenses] = useState([])
   const [incomes, setIncomes] = useState([])
 
@@ -41,8 +41,6 @@ const Dashboard = () => {
 
   useEffect(() => {
     if (user?.expenses && Array.isArray(user.expenses)) {
-      setExpenses(user.expenses);
-    } else if (user?.expenses && Array.isArray(user.expenses)) {
       setExpenses(user.expenses);
     } else if (user?.expense && Array.isArray(user.expense)) {
       setExpenses(user.expense);
