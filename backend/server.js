@@ -63,6 +63,12 @@ app.use(sanitizeRequest);
 app.use(structuredLogger);
 app.use(csrfGuard);
 app.use(["/auth", "/user", "/api"], apiRateLimiter);
+app.use(async (_req, _res, next) => {
+  if (process.env.VERCEL) {
+    await connectDB();
+  }
+  next();
+});
 
 app.use("/auth", authRoutes);
 app.use("/user", userRoutes);
