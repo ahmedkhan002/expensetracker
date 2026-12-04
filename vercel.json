@@ -3,7 +3,13 @@
   "services": {
     "frontend": {
       "root": "frontend/",
-      "framework": "vite"
+      "framework": "vite",
+      "rewrites": [
+        {
+          "source": "/((?!assets/|favicon\\.svg|robots\\.txt|sitemap\\.xml|vite\\.svg).*)",
+          "destination": "/index.html"
+        }
+      ]
     },
     "backend": {
       "root": "backend/",
@@ -25,28 +31,8 @@
       "destination": { "service": "backend" }
     },
     {
-      "source": "/assets/:path*",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/favicon.svg",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/robots.txt",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/sitemap.xml",
-      "destination": { "service": "frontend" }
-    },
-    {
-      "source": "/vite.svg",
-      "destination": { "service": "frontend" }
-    },
-    {
       "source": "/(.*)",
-      "destination": { "service": "frontend", "path": "/index.html" }
+      "destination": { "service": "frontend" }
     }
   ]
 }
